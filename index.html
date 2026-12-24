@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>মিল ম্যানেজার</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#172033;--muted:#68758b;--line:#e5eaf1;--brand:#2563eb;--brand2:#dbeafe;--green:#0f9f6e;--red:#dc5151}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+header{background:linear-gradient(120deg,#142d5c,#2563eb);color:#fff;padding:24px max(18px,calc((100vw - 1200px)/2))}
+header h1{margin:0;font-size:25px}header p{margin:6px 0 0;color:#dbeafe;font-size:14px}
+main{max-width:1200px;margin:22px auto;padding:0 16px 40px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+select,button,input{font:inherit}select,.field{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink)}
+button{border:0;border-radius:10px;padding:10px 14px;background:var(--brand);color:#fff;font-weight:650;cursor:pointer}
+button.secondary{background:#e9eef8;color:#23314c}button.danger{background:#fff0f0;color:#b42323}
+button:hover{filter:brightness(.97)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;box-shadow:0 4px 16px #1b31500a}
+.card .k{color:var(--muted);font-size:13px}.card .v{font-size:23px;font-weight:750;margin-top:5px}
+.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:14px;min-width:0}
+.panel h2{font-size:17px;margin:0 0 12px}
+.table-wrap{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+th,td{padding:8px 9px;border-bottom:1px solid var(--line);text-align:center}
+th{background:#f1f5fb;position:sticky;top:0;z-index:1;color:#43516a}
+th:first-child,td:first-child{position:sticky;left:0;background:#f8faff;z-index:2}
+td input{width:58px;text-align:center;border:1px solid #dce4f0;border-radius:7px;padding:6px 3px;background:#fff}
+td input:focus,.field:focus,select:focus{outline:2px solid #93c5fd;border-color:#60a5fa}
+tfoot td{font-weight:750;background:#eff6ff}
+.member-list{display:grid;gap:9px}
+.member{display:grid;grid-template-columns:1fr 86px 100px;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:7px 0;font-size:13px}
+.member input{width:100%;padding:7px;border:1px solid var(--line);border-radius:8px;text-align:right}
+.member small{display:block;color:var(--muted)}
+.net{font-weight:750;text-align:right}.positive{color:var(--green)}.negative{color:var(--red)}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.status{font-size:12px;color:var(--green);min-height:18px;margin-top:8px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){header{padding:20px 16px}.cards{gap:8px}.card{padding:12px}.card .v{font-size:19px}.toolbar>*{flex:1}.toolbar button{flex:initial}}
+
+/* Refined dashboard styling */
+:root{--bg:#f3f6fb;--card:#ffffff;--ink:#17263c;--muted:#718096;--line:#e3eaf3;--brand:#167d75;--brand2:#e1f4f1;--green:#13865f;--red:#d64b55;--surface:#f7fafc;--shadow:0 10px 28px rgba(24,47,78,.07)}
+body{font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;line-height:1.5;transition:background .2s,color .2s}
+body[data-theme="dark"]{color-scheme:dark;--bg:#101827;--card:#172235;--ink:#edf3fb;--muted:#a8b5c8;--line:#2a3a52;--brand:#39b6a6;--brand2:#1d3b42;--green:#53d6a0;--red:#ff7882;--surface:#1d2b40;--shadow:0 12px 30px rgba(0,0,0,.22)}
+header{background:radial-gradient(circle at 85% 5%,rgba(65,199,177,.28),transparent 25%),linear-gradient(120deg,#102a43,#146d71);padding:23px max(18px,calc((100vw - 1200px)/2));box-shadow:0 8px 24px rgba(18,54,75,.15)}
+.head-inner{max-width:1200px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
+header h1{font-size:27px;letter-spacing:-.3px}header p{color:#d4eeeb}
+button{background:var(--brand);box-shadow:0 3px 10px rgba(22,125,117,.14);transition:transform .15s,filter .15s}
+button:hover{transform:translateY(-1px);filter:brightness(1.04)}button.secondary{background:var(--brand2);color:var(--brand);box-shadow:none}button.danger{background:#fff0f0;color:#b42323}
+.theme-toggle{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);box-shadow:none;color:#fff;white-space:nowrap}
+body[data-theme="dark"] .theme-toggle{background:#24354b;border-color:#43536a;color:#f6fbff}
+main{margin:25px auto}
+.toolbar{position:sticky;top:8px;z-index:5;padding:9px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:15px}
+select,.field{background:var(--card);border-color:var(--line);color:var(--ink)}
+.cards{gap:14px;margin:15px 0 17px}
+.card{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:var(--shadow)}
+.card:after{content:"";position:absolute;width:72px;height:72px;border-radius:50%;right:-28px;top:-30px;background:var(--brand2);opacity:.85}
+.card .k{font-weight:600;position:relative;z-index:1}.card .v{font-size:27px;letter-spacing:-.5px;position:relative;z-index:1}
+.layout{gap:16px}.panel{border-color:var(--line);border-radius:17px;padding:17px;box-shadow:var(--shadow)}
+.panel h2{font-size:17px;font-weight:750;letter-spacing:-.15px}
+.table-wrap{border-color:var(--line);border-radius:12px;max-height:620px}
+table{font-size:13px}th{background:var(--surface);color:var(--muted)}th:first-child,td:first-child{background:var(--surface)}td input{background:var(--card);color:var(--ink);border-color:var(--line)}tfoot td{background:var(--brand2);color:var(--ink)}
+.member-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.member-card{border:1px solid var(--line);background:var(--surface);border-radius:13px;padding:12px;min-width:0}
+.member-top{display:flex;align-items:center;gap:9px;min-width:0}
+.avatar{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,var(--brand),#35a99a);color:white;display:grid;place-items:center;font-weight:800;font-size:17px;flex:none}
+.member-ident{min-width:0;flex:1}.member-ident strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.member-ident small{display:block;color:var(--muted);font-size:11px;line-height:1.5}
+.balance-chip{font-size:11px;font-weight:750;white-space:nowrap;padding:4px 7px;border-radius:20px;background:var(--brand2)}
+.balance-chip.positive{color:var(--green)}.balance-chip.negative{color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--card))}
+.member-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:11px;padding-top:9px;border-top:1px solid var(--line)}
+.member-bottom label{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.member-bottom input{width:86px;min-width:0;padding:7px;border:1px solid var(--line);border-radius:8px;text-align:right;background:var(--card);color:var(--ink)}
+.member-cost{font-size:11px;color:var(--muted);text-align:right}
+.insights{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:15px}
+.chart-panel{margin:0;min-width:0}.panel-heading{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.panel-heading h2{margin-bottom:12px}.mini-label{font-size:11px;color:var(--muted)}
+.bar-chart{display:grid;gap:9px}.bar-row{display:grid;grid-template-columns:65px minmax(0,1fr) 64px;align-items:center;gap:8px;font-size:12px}.bar-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}.bar-track{height:10px;border-radius:20px;background:var(--surface);overflow:hidden}.bar-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--brand),#57c5b3);min-width:0}.bar-fill.negative{background:linear-gradient(90deg,#e36c75,#c94355)}.bar-value{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.empty-chart{color:var(--muted);font-size:12px;padding:9px 0}
+.history-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.history-tools input{flex:1;min-width:180px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)}.history-table{max-height:300px}.history-table table{min-width:560px}.history-empty{padding:18px;text-align:center;color:var(--muted);font-size:13px}
+.note{color:var(--muted)}.status{color:var(--green)}
+body[data-theme="dark"] .positive{color:var(--green)}body[data-theme="dark"] .negative{color:var(--red)}
+@media(max-width:850px){.insights{grid-template-columns:1fr}.member-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){header{padding:17px 14px}.head-inner{align-items:flex-start}header h1{font-size:22px}header p{font-size:12px}.theme-toggle{font-size:12px;padding:8px 10px}.toolbar{top:4px;gap:7px}.toolbar>*{font-size:12px;padding:9px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card{padding:12px;border-radius:14px}.card .v{font-size:21px}.layout{grid-template-columns:1fr}.panel{padding:13px}.member-list{grid-template-columns:1fr}.bar-row{grid-template-columns:58px minmax(0,1fr) 58px;gap:6px}}
+@media print{header{background:#fff!important;color:#111!important;box-shadow:none;padding:12px 0}header p{color:#333}.theme-toggle,.toolbar,.actions{display:none!important}body{background:#fff!important;color:#111!important}.panel,.card{box-shadow:none;break-inside:avoid}.insights{grid-template-columns:1fr 1fr}.layout{grid-template-columns:1.5fr 1fr}}
+
+
+/* Cloud sync controls */
+.cloud-panel{margin:0 0 16px;border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line));background:linear-gradient(135deg,var(--card),var(--brand2))}
+.cloud-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cloud-head h2{margin:0}.cloud-badge{font-size:11px;font-weight:750;border-radius:20px;padding:5px 9px;background:var(--surface);color:var(--muted)}
+.cloud-badge.connected{background:#dff7ed;color:#08744c}.cloud-fields{display:grid;grid-template-columns:1.2fr 1.5fr .8fr;gap:9px;margin-top:13px}
+.cloud-fields label{display:grid;gap:5px;font-size:11px;font-weight:700;color:var(--muted)}
+.cloud-fields input{width:100%;min-width:0;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font:inherit;font-size:12px}
+.cloud-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.cloud-help{font-size:11px;color:var(--muted);margin:9px 0 0;line-height:1.55}
+.cloud-status{font-size:12px;margin-top:8px;color:var(--muted);min-height:18px}.cloud-status.good{color:var(--green)}.cloud-status.bad{color:var(--red)}
+@media(max-width:700px){.cloud-fields{grid-template-columns:1fr}.cloud-actions button{flex:1}}
+
+
+.auth-panel{max-width:900px;margin:30px auto;padding:22px}
+.auth-intro{display:flex;align-items:center;gap:13px;margin-bottom:18px}
+.auth-mark{width:48px;height:48px;border-radius:15px;background:var(--brand2);display:grid;place-items:center;font-size:23px}
+.auth-intro h2{margin:0 0 4px}.auth-intro p{margin:0;color:var(--muted);font-size:13px}
+.auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.auth-card{display:grid;gap:10px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.auth-card h3{margin:0 0 2px;font-size:15px}
+.auth-card label,.account-form label{display:grid;gap:5px;font-size:12px;color:var(--muted);font-weight:650}
+.auth-card .field,.account-form .field,.account-form select{width:100%;min-width:0}
+.auth-card .note{margin:0}
+.head-actions{display:flex;align-items:center;gap:8px}
+.account-badge{font-size:12px;padding:6px 9px;border-radius:20px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff}
+.member-admin-panel{margin:0 0 16px}
+.account-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.account-form button{align-self:end}
+.account-table{max-height:240px;margin-top:10px}
+.account-table table{min-width:540px}
+[hidden]{display:none!important}
+@media(max-width:700px){.auth-grid{grid-template-columns:1fr}.auth-panel{margin:14px auto;padding:15px}.account-form{grid-template-columns:1fr}.head-actions{flex-wrap:wrap;justify-content:flex-end}.account-badge{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+
+</style>
+</head>
+<body>
+<header><div class="head-inner"><div><h1>🍚 মিল ম্যানেজার</h1><p>দৈনিক মিল, বাজার জমা ও মাসিক হিসাব — সব এক জায়গায়</p></div><div class="head-actions"><span id="accountBadge" class="account-badge" hidden></span><button id="logoutBtn" class="theme-toggle" type="button" hidden>লগ আউট</button><button class="theme-toggle" id="themeToggle" type="button" aria-label="থিম পরিবর্তন">🌙 ডার্ক মোড</button></div></div></header>
+<main>
+ <section id="loadingScreen" class="panel auth-panel" hidden><div class="auth-intro"><span class="auth-mark">☁️</span><div><h2>অ্যাকাউন্ট লোড হচ্ছে</h2><p>তোমার অনুমতি অনুযায়ী ক্লাউডের হিসাব আনা হচ্ছে…</p></div></div></section>
+ <section id="authPanel" class="panel auth-panel">
+  <div class="auth-intro"><span class="auth-mark">🔐</span><div><h2>মিল ম্যানেজার অ্যাকাউন্ট</h2><p>Admin সব হিসাব পরিচালনা করবেন। Member শুধু নিজের মিল ও ব্যালেন্স দেখতে পারবে।</p></div></div>
+  <div class="auth-grid">
+   <form id="loginForm" class="auth-card">
+    <h3>লগইন</h3>
+    <label>ইমেইল<input id="loginEmail" type="email" class="field" required autocomplete="username" placeholder="name@example.com"></label>
+    <label>পাসওয়ার্ড<input id="loginPassword" type="password" class="field" required autocomplete="current-password" placeholder="পাসওয়ার্ড"></label>
+    <button type="submit">লগইন করুন</button>
+   </form>
+   <form id="setupAdminForm" class="auth-card">
+    <h3>প্রথম Admin অ্যাকাউন্ট তৈরি</h3>
+    <label>Admin-এর নাম<input id="setupAdminName" class="field" required minlength="2" placeholder="আপনার নাম"></label>
+    <label>ইমেইল<input id="setupAdminEmail" type="email" class="field" required autocomplete="email" placeholder="admin@example.com"></label>
+    <label>পাসওয়ার্ড<input id="setupAdminPassword" type="password" class="field" required minlength="10" autocomplete="new-password" placeholder="কমপক্ষে ১০ অক্ষর"></label>
+    <button type="submit">প্রথম Admin তৈরি করুন</button>
+    <p class="note">শুধু প্রথম Admin তৈরির জন্য। Supabase ইমেইল নিশ্চিত করতে বললে মেইলের লিংকে ক্লিক করে পরে লগইন করুন।</p>
+   </form>
+  </div>
+  <div id="authStatus" class="cloud-status" role="status">Supabase-এর সঙ্গে সংযোগ প্রস্তুত।</div>
+ </section>
+ <div id="appShell" hidden>
+ <div class="toolbar">
+  <select id="monthSelect" aria-label="মাস নির্বাচন"></select>
+  <button id="addMonth">+ নতুন মাস যোগ</button>
+  <button class="secondary" id="resetMonth">এই মাস রিসেট</button>
+  <button class="secondary" id="exportBtn">JSON ব্যাকআপ</button>
+  <button class="secondary" id="printBtn">প্রিন্ট / PDF</button>
+ </div>
+ <section id="memberAdminPanel" class="panel member-admin-panel" hidden>
+  <div class="panel-heading"><h2>👥 অ্যাকাউন্ট ব্যবস্থাপনা</h2><span class="mini-label">শুধু Admin</span></div>
+  <form id="createAccountForm" class="account-form">
+   <label>অ্যাকাউন্টের ধরন<select id="newAccountRole"><option value="member">Member</option><option value="admin">Admin</option></select></label>
+   <label>সদস্যের নাম<input id="newAccountMemberName" class="field" placeholder="যেমন: মিনহাজ (Admin হলে ঐচ্ছিক)"></label>
+   <label>ইমেইল<input id="newAccountEmail" class="field" type="email" placeholder="member@example.com" required></label>
+   <label>অস্থায়ী পাসওয়ার্ড<input id="newAccountPassword" class="field" type="password" minlength="10" placeholder="কমপক্ষে ১০ অক্ষর" required></label>
+   <button type="submit">+ অ্যাকাউন্ট তৈরি</button>
+  </form>
+  <div id="accountCreateStatus" class="cloud-status"></div>
+  <div class="table-wrap account-table"><table id="accountTable"></table></div>
+  <p class="note">Member-এর নাম বর্তমান মাসের সদস্য তালিকার নামের সঙ্গে হুবহু মিলতে হবে। অ্যাকাউন্ট তৈরি হলে ইমেইল ও অস্থায়ী পাসওয়ার্ডটি তাকে দেবে।</p>
+ </section>
+
+
+
+ <section id="emptyDataNotice" class="panel" hidden><h2>এই সদস্যের নামে এখনো কোনো মাসের হিসাব নেই</h2><p class="note">Admin-কে তোমার Member নামটি মাসের সদস্য তালিকায় যোগ করতে বলো।</p></section>
+ <div id="dataDashboard">
+ <div class="cards">
+  <div class="card"><div class="k">মোট মিল</div><div class="v" id="totalMeals">০</div></div>
+  <div class="card"><div class="k">মোট বাজার জমা (৳)</div><div class="v" id="totalDeposit">০</div></div>
+  <div class="card"><div class="k">প্রতি মিল রেট (৳)</div><div class="v" id="mealRate">০</div></div>
+  <div class="card"><div class="k">মোট সদস্য</div><div class="v" id="memberCount">০</div></div>
+ </div>
+ <section class="insights">
+  <div class="panel chart-panel"><div class="panel-heading"><h2>সদস্যভিত্তিক মিল</h2><span id="chartMonthLabel" class="mini-label"></span></div><div id="mealChart" class="bar-chart"></div></div>
+  <div class="panel chart-panel"><div class="panel-heading"><h2>সদস্যভিত্তিক ব্যালেন্স</h2><span class="mini-label">জমা − খরচ</span></div><div id="balanceChart" class="bar-chart"></div></div>
+ </section>
+ <div class="layout">
+  <section class="panel">
+   <h2>দৈনিক মিল এন্ট্রি</h2>
+   <div class="table-wrap"><table id="dailyTable"></table></div>
+   <div class="note">প্রতিটি ঘরে সদস্যের দৈনিক মিল লিখুন (যেমন ০, ১, ১.৫ বা ২)। পরিবর্তন স্বয়ংক্রিয়ভাবে সংরক্ষিত হবে।</div>
+  </section>
+  <aside>
+   <section class="panel">
+    <h2>সদস্যভিত্তিক হিসাব</h2>
+    <div class="note" style="margin:0 0 10px">বাজার জমা (৳) ঘরে প্রত্যেকের জমার পরিমাণ লিখুন। নেট = জমা − খাওয়ার খরচ।</div>
+    <div id="memberList" class="member-list"></div>
+   </section>
+   <section class="panel">
+    <h2>হিসাবের সারাংশ</h2>
+    <div id="summary"></div>
+    <div class="actions"><button id="addMember" class="secondary">+ সদস্য যোগ</button><button id="saveNow">সংরক্ষণ</button></div>
+    <div class="status" id="status"></div>
+   </section>
+  </aside>
+ </div>
+ <section class="panel" style="margin-top:16px">
+  <div class="panel-heading"><h2>💳 জমার লেনদেনের ইতিহাস</h2><span class="mini-label" id="historyCount">০টি এন্ট্রি</span></div>
+  <div class="history-tools"><input id="historySearch" type="search" placeholder="সদস্যের নাম বা তারিখ দিয়ে খুঁজুন…" aria-label="লেনদেন খুঁজুন"></div>
+  <div class="table-wrap history-table"><table id="historyTable"></table></div>
+  <div class="note">সদস্যের বাজার জমা পরিবর্তন করলে তারিখ ও সময়সহ পরিবর্তনের রেকর্ড এখানে দেখা যাবে।</div>
+ </section>
+ </div>
+</div>
+</main>
+<script>
+const STORE="meal-manager-bn-v1";
+const THEME_STORE="meal-manager-theme-v1";
+const HISTORY_STORE="meal-manager-history-v1";
+const SUPABASE_PROJECT_URL="https://mzrsljyppelrcnwkemex.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_dA3q94ctSFysoPzlESfEJA_ib5m6M31";
+const AUTH_STORE="meal-manager-auth-v1";
+let authSession=null;
+try{authSession=JSON.parse(localStorage.getItem(AUTH_STORE)||"null");}catch(e){authSession=null;}
+let currentRole=null,currentProfile=null,authPollTimer=null,cloudBusy=false,cloudPushTimer=null,applyingCloud=false,lastCloudUpdatedAt="";
+function setAuthStatus(message,type=""){const el=document.getElementById("authStatus");if(el){el.textContent=message;el.className="cloud-status"+(type?" "+type:"");}}
+function setAccountStatus(message,type=""){const el=document.getElementById("accountCreateStatus");if(el){el.textContent=message;el.className="cloud-status"+(type?" "+type:"");}}
+function storeSession(session){authSession=session;localStorage.setItem(AUTH_STORE,JSON.stringify(session));}
+function clearSession(){authSession=null;localStorage.removeItem(AUTH_STORE);}
+async function apiRequest(path,method="GET",body=null,withSession=true,retry=true){
+ const headers={"apikey":SUPABASE_PUBLISHABLE_KEY,"Accept":"application/json"};
+ if(withSession&&authSession?.access_token)headers.Authorization=`Bearer ${authSession.access_token}`;
+ if(body!==null)headers["Content-Type"]="application/json";
+ const response=await fetch(SUPABASE_PROJECT_URL+path,{method,headers,body:body===null?undefined:JSON.stringify(body)});
+ const raw=await response.text();let data=null;try{data=raw?JSON.parse(raw):null;}catch(e){data=raw;}
+ if(response.status===401&&withSession&&retry&&authSession?.refresh_token){
+  try{
+   const refreshed=await apiRequest("/auth/v1/token?grant_type=refresh_token","POST",{refresh_token:authSession.refresh_token},false,false);
+   if(refreshed?.access_token){storeSession(refreshed);return await apiRequest(path,method,body,withSession,false);}
+  }catch(e){}
+ }
+ if(!response.ok){const msg=data&&typeof data==="object"?(data.msg||data.message||data.error_description||data.error||data.hint):String(data||"");throw new Error(msg||`HTTP ${response.status}`);}
+ return data;
+}
+async function authRpc(name,body={}){return await apiRequest("/rest/v1/rpc/"+name,"POST",body,true);}
+async function loadOwnProfile(userId){
+ const rows=await apiRequest("/rest/v1/meal_profiles?select=user_id,email,member_name,role,created_at&user_id=eq."+encodeURIComponent(userId),"GET",null,true);
+ return Array.isArray(rows)?rows[0]||null:null;
+}
+function localSnapshot(){return {months,transactions};}
+function applyCloudSnapshot(payload){
+ if(!payload||!Array.isArray(payload.months))return false;
+ applyingCloud=true;
+ try{
+  months=payload.months;transactions=Array.isArray(payload.transactions)?payload.transactions:[];current=0;
+  localStorage.setItem(STORE,JSON.stringify({months}));localStorage.setItem(HISTORY_STORE,JSON.stringify(transactions));
+  refreshMonthSelect();render();
+ }finally{applyingCloud=false;}
+ return true;
+}
+async function pushCloud(silent=false){
+ if(currentRole!=="admin"||!authSession||cloudBusy)return false;
+ cloudBusy=true;
+ try{
+  const result=await authRpc("meal_auth_save_admin_data",{p_payload:localSnapshot()});
+  lastCloudUpdatedAt=result?.updated_at||lastCloudUpdatedAt;
+  document.getElementById("status").textContent="☁️ ক্লাউডে সংরক্ষিত · "+new Date().toLocaleTimeString("bn-BD");
+  return true;
+ }catch(e){document.getElementById("status").textContent="ক্লাউড সেভ হয়নি: "+e.message;if(!silent)alert("ক্লাউড সেভ ব্যর্থ হয়েছে।\n"+e.message);return false;}
+ finally{cloudBusy=false;}
+}
+function scheduleCloudPush(){
+ if(currentRole!=="admin"||applyingCloud||!authSession)return;
+ clearTimeout(cloudPushTimer);
+ cloudPushTimer=setTimeout(()=>{cloudPushTimer=null;pushCloud(true);},900);
+}
+async function pullCloud(silent=false){
+ if(!authSession||cloudBusy)return false;
+ cloudBusy=true;
+ try{
+  const result=await authRpc("meal_auth_get_data",{});
+  const updated=result?.updated_at||"";
+  const payload=result?.payload||null;
+  if(payload&&updated&&updated===lastCloudUpdatedAt)return true;
+  if(payload&&Array.isArray(payload.months)){
+   if(!lastCloudUpdatedAt||!updated||updated>lastCloudUpdatedAt){
+    applyCloudSnapshot(payload);lastCloudUpdatedAt=updated;
+   }
+   if(!payload.months.length&&currentRole==="member")document.getElementById("status").textContent="এখনো আপনার নামে কোনো মাসের হিসাব পাওয়া যায়নি। Admin-কে আপনার নাম বর্তমান মাসে যোগ করতে বলুন।";
+   else if(!silent)document.getElementById("status").textContent=currentRole==="admin"?"সর্বশেষ ক্লাউড হিসাব লোড হয়েছে।":"আপনার ব্যক্তিগত হিসাব লোড হয়েছে।";
+  }else if(currentRole==="admin"){
+   cloudBusy=false;
+   return await pushCloud(false);
+  }else{
+   applyCloudSnapshot({months:[],transactions:[]});
+   document.getElementById("status").textContent="এখনো আপনার নামে কোনো মাসের হিসাব পাওয়া যায়নি। Admin-কে আপনার নাম বর্তমান মাসে যোগ করতে বলুন।";
+  }
+  return true;
+ }catch(e){if(!silent)alert("ক্লাউড সিঙ্ক ব্যর্থ হয়েছে।\n"+e.message);else document.getElementById("status").textContent="সিঙ্ক সমস্যা: "+e.message;return false;}
+ finally{cloudBusy=false;}
+}
+function startCloudPolling(){
+ clearInterval(authPollTimer);
+ authPollTimer=setInterval(()=>{if(authSession&&!cloudBusy&&!cloudPushTimer&&document.visibilityState==="visible")pullCloud(true);},15000);
+}
+function configureRoleUI(){
+ const admin=currentRole==="admin";
+ ["addMonth","resetMonth","addMember","saveNow"].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=!admin;});
+ document.getElementById("memberAdminPanel").hidden=!admin;
+ document.getElementById("accountBadge").hidden=false;
+ document.getElementById("accountBadge").textContent=(admin?"Admin":"Member")+" · "+(currentProfile?.member_name||"");
+ document.getElementById("logoutBtn").hidden=false;
+ document.getElementById("authPanel").hidden=true;
+ document.getElementById("appShell").hidden=true;
+ document.getElementById("loadingScreen").hidden=false;
+}
+async function finishLogin(session){
+ storeSession(session);
+ const user=await apiRequest("/auth/v1/user","GET",null,true);
+ let profile=await loadOwnProfile(user.id);
+ if(!profile)throw new Error("অ্যাকাউন্টের প্রোফাইল তৈরি হয়নি। Supabase Auth trigger যাচাই করুন।");
+ if(profile.role==="pending"){
+  const adminName=profile.member_name||user.user_metadata?.member_name||user.email?.split("@")[0]||"Admin";
+  try{await authRpc("meal_claim_first_admin",{p_admin_name:adminName});}
+  catch(e){throw new Error("এই অ্যাকাউন্টটি এখনো অনুমোদিত নয়। প্রথম Admin অ্যাকাউন্ট আগে থেকেই তৈরি থাকলে বর্তমান Admin-কে দিয়ে Member অ্যাকাউন্ট তৈরি করান।");}
+  profile=await loadOwnProfile(user.id);
+ }
+ if(!["admin","member"].includes(profile?.role))throw new Error("এই অ্যাকাউন্টের ভূমিকা নির্ধারিত হয়নি। Admin-এর সঙ্গে যোগাযোগ করুন।");
+ currentProfile=profile;currentRole=profile.role;lastCloudUpdatedAt="";
+ configureRoleUI();
+ const loaded=await pullCloud(false);
+ if(!loaded)throw new Error("ক্লাউডের হিসাব লোড করা যায়নি। ইন্টারনেট সংযোগ যাচাই করে আবার লগইন করুন।");
+ if(currentRole==="admin")await loadMemberAccounts();
+ document.getElementById("loadingScreen").hidden=true;
+ document.getElementById("appShell").hidden=false;
+ document.getElementById("authPanel").hidden=true;
+ render();
+ startCloudPolling();
+}
+async function handleLogin(email,password){
+ setAuthStatus("লগইন করা হচ্ছে…");
+ const result=await apiRequest("/auth/v1/token?grant_type=password","POST",{email,password},false);
+ if(!result?.access_token)throw new Error("Supabase login session পাওয়া যায়নি।");
+ await finishLogin(result);
+ setAuthStatus("লগইন সফল হয়েছে।","good");
+}
+async function handleFirstAdminSignup(name,email,password){
+ setAuthStatus("প্রথম Admin অ্যাকাউন্ট তৈরি হচ্ছে…");
+ const result=await apiRequest("/auth/v1/signup","POST",{email,password,data:{member_name:name}},false);
+ if(result?.session?.access_token){
+  await finishLogin(result.session);
+  setAuthStatus("প্রথম Admin অ্যাকাউন্ট তৈরি হয়েছে।","good");
+ }else{
+  setAuthStatus("অ্যাকাউন্ট তৈরি হয়েছে। ইমেইলে পাঠানো confirmation link খুলে তারপর লগইন করুন।");
+ }
+}
+async function signOut(){
+ try{if(authSession?.access_token)await apiRequest("/auth/v1/logout","POST",{},true,false);}catch(e){}
+ clearInterval(authPollTimer);clearTimeout(cloudPushTimer);clearSession();
+ authPollTimer=null;cloudPushTimer=null;cloudBusy=false;currentRole=null;currentProfile=null;lastCloudUpdatedAt="";
+ document.getElementById("appShell").hidden=true;document.getElementById("authPanel").hidden=false;document.getElementById("loadingScreen").hidden=true;
+ months=[];transactions=[];current=0;localStorage.removeItem(STORE);localStorage.removeItem(HISTORY_STORE);refreshMonthSelect();render();
+ document.getElementById("accountBadge").hidden=true;document.getElementById("logoutBtn").hidden=true;
+ setAuthStatus("লগআউট হয়েছে। আবার লগইন করুন।","good");
+}
+async function updateFirstAdminVisibility(){
+ try{
+  const canSetup=await apiRequest("/rest/v1/rpc/meal_admin_setup_open","POST",{},false);
+  document.getElementById("setupAdminForm").hidden=!canSetup;
+  if(!canSetup)setAuthStatus("প্রথম Admin অ্যাকাউন্ট তৈরি হয়ে গেছে। আপনার Admin ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।");
+ }catch(e){
+  setAuthStatus("Supabase-এর সঙ্গে যোগাযোগ করা যায়নি: "+e.message,"bad");
+ }
+}
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ try{await handleLogin(document.getElementById("loginEmail").value.trim(),document.getElementById("loginPassword").value);}
+ catch(err){clearSession();currentRole=null;currentProfile=null;document.getElementById("loadingScreen").hidden=true;document.getElementById("appShell").hidden=true;document.getElementById("authPanel").hidden=false;setAuthStatus(err.message,"bad");}
+});
+document.getElementById("setupAdminForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const name=document.getElementById("setupAdminName").value.trim();
+ const email=document.getElementById("setupAdminEmail").value.trim();
+ const password=document.getElementById("setupAdminPassword").value;
+ if(password.length<10){setAuthStatus("পাসওয়ার্ড কমপক্ষে ১০ অক্ষরের হতে হবে।","bad");return;}
+ try{await handleFirstAdminSignup(name,email,password);}
+ catch(err){clearSession();currentRole=null;currentProfile=null;document.getElementById("loadingScreen").hidden=true;document.getElementById("appShell").hidden=true;document.getElementById("authPanel").hidden=false;setAuthStatus(err.message,"bad");}
+});
+document.getElementById("logoutBtn").addEventListener("click",signOut);
+async function loadMemberAccounts(){
+ if(currentRole!=="admin")return;
+ const rows=await apiRequest("/rest/v1/meal_profiles?select=user_id,email,member_name,role,created_at&order=created_at.asc","GET",null,true);
+ const list=Array.isArray(rows)?rows:[];
+ const table=document.getElementById("accountTable");
+ if(!list.length){table.innerHTML="<tbody><tr><td class='history-empty'>এখনো কোনো অ্যাকাউন্ট নেই</td></tr></tbody>";return;}
+ table.innerHTML="<thead><tr><th>নাম</th><th>ইমেইল</th><th>ধরন</th><th>তৈরির তারিখ</th></tr></thead><tbody>"+list.map(x=>`<tr><td>${esc(x.member_name||"—")}</td><td>${esc(x.email||"—")}</td><td>${x.role==="admin"?"Admin":x.role==="member"?"Member":"Pending"}</td><td>${new Date(x.created_at).toLocaleDateString("bn-BD")}</td></tr>`).join("")+"</tbody>";
+}
+document.getElementById("createAccountForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(currentRole!=="admin"){setAccountStatus("শুধু Admin অ্যাকাউন্ট তৈরি করতে পারবেন।","bad");return;}
+ const role=document.getElementById("newAccountRole").value;
+ const memberName=document.getElementById("newAccountMemberName").value.trim();
+ const email=document.getElementById("newAccountEmail").value.trim();
+ const password=document.getElementById("newAccountPassword").value;
+ if(password.length<10){setAccountStatus("অস্থায়ী পাসওয়ার্ড কমপক্ষে ১০ অক্ষরের দিন।","bad");return;}
+ if(role==="member"&&memberName.length<2){setAccountStatus("Member-এর নাম কমপক্ষে ২ অক্ষরের দিন।","bad");return;}
+ setAccountStatus("অ্যাকাউন্ট তৈরি করা হচ্ছে…");
+ try{
+  const response=await apiRequest("/functions/v1/meal-admin-create-user","POST",{role,member_name:memberName,email,password},true);
+  if(role==="member"&&!month().names.includes(memberName)){
+   month().names.push(memberName);month().deposits.push(0);month().days.forEach(d=>d.meals.push(0));
+   persist("নতুন Member বর্তমান মাসে যোগ হয়েছে");render();
+   clearTimeout(cloudPushTimer);cloudPushTimer=null;
+   const saved=await pushCloud(true);
+   if(!saved){setAccountStatus("অ্যাকাউন্ট তৈরি হয়েছে, তবে নতুন সদস্যের মাসের হিসাব ক্লাউডে সেভ হয়নি। আবার সংরক্ষণ চাপুন।","bad");await loadMemberAccounts();return;}
+  }
+  document.getElementById("createAccountForm").reset();
+  setAccountStatus(`${response.role==="admin"?"Admin":"Member"} অ্যাকাউন্ট তৈরি হয়েছে: ${response.email} · অস্থায়ী পাসওয়ার্ডটি নিরাপদে সদস্যকে দিন।`,"good");
+  await loadMemberAccounts();
+ }catch(err){setAccountStatus(err.message,"bad");}
+});
+let transactions=[];
+let months=[];
+let current=0;
+function applyTheme(theme){document.body.dataset.theme=theme;const b=document.getElementById("themeToggle");if(b)b.textContent=theme==="dark"?"☀️ লাইট মোড":"🌙 ডার্ক মোড";}
+let savedTheme="light";try{savedTheme=localStorage.getItem(THEME_STORE)||"light";}catch(e){}
+applyTheme(savedTheme);
+document.getElementById("themeToggle").addEventListener("click",()=>{const next=document.body.dataset.theme==="dark"?"light":"dark";applyTheme(next);try{localStorage.setItem(THEME_STORE,next);}catch(e){}});
+const fmt=n=>Number(n||0).toLocaleString("bn-BD",{maximumFractionDigits:2});
+const money=n=>"৳ "+fmt(n);
+function persist(msg="পরিবর্তন সংরক্ষিত হয়েছে"){
+ if(currentRole!=="admin")return;
+ localStorage.setItem(STORE,JSON.stringify({months}));
+ localStorage.setItem(HISTORY_STORE,JSON.stringify(transactions));
+ document.getElementById("status").textContent=msg;
+ if(!applyingCloud && currentRole==="admin" && authSession) scheduleCloudPush();
+}
+function month(){return months[current]||null}
+function sums(m){const totals=m.names.map((_,i)=>m.days.reduce((s,d)=>s+Number(d.meals[i]||0),0));const all=totals.reduce((a,b)=>a+b,0);const deposits=m.names.map((_,i)=>Number(m.deposits[i]||0));const dep=deposits.reduce((a,b)=>a+b,0);const rate=m.global_meal_rate!==undefined?Number(m.global_meal_rate||0):(all?dep/all:0);return {totals,all,deposits,dep,rate,costs:totals.map(x=>x*rate)}}
+function esc(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+function drawBars(targetId, values, kind){
+ const node=document.getElementById(targetId);
+ if(!values.length){node.innerHTML='<div class="empty-chart">এখনো কোনো তথ্য নেই</div>';return;}
+ const max=Math.max(1,...values.map(v=>Math.abs(v.value)));
+ node.innerHTML=values.map(v=>{
+  const width=Math.max(0,Math.abs(v.value)/max*100);
+  const negative=v.value<0;
+  const shown=kind==="money"?money(Math.abs(v.value)):fmt(v.value);
+  return `<div class="bar-row"><span class="bar-name" title="${esc(v.name)}">${esc(v.name)}</span><div class="bar-track"><div class="bar-fill ${negative?'negative':''}" style="width:${width}%"></div></div><span class="bar-value ${negative?'negative':(kind==='money'?'positive':'')}" title="${shown}">${kind==='money'?(negative?'−':'')+fmt(Math.abs(v.value)):fmt(v.value)}</span></div>`;
+ }).join("");
+}
+function render(){
+ const m=month();
+ const empty=!m;
+ document.getElementById("emptyDataNotice").hidden=!empty;
+ document.getElementById("dataDashboard").hidden=empty;
+ if(empty){
+  ["totalMeals","totalDeposit","mealRate","memberCount"].forEach(id=>document.getElementById(id).textContent="০");
+  document.getElementById("chartMonthLabel").textContent="";
+  drawBars("mealChart",[],"meals");drawBars("balanceChart",[],"money");
+  document.getElementById("dailyTable").innerHTML="";
+  document.getElementById("memberList").innerHTML="";
+  document.getElementById("summary").textContent="";
+  renderHistory();
+  return;
+ }
+ const s=sums(m);
+ const metricLabels=document.querySelectorAll(".cards .card .k");
+ if(metricLabels.length>=4){
+  metricLabels[0].textContent=currentRole==="member"?"আমার মোট মিল":"মোট মিল";
+  metricLabels[1].textContent=currentRole==="member"?"আমার জমা (৳)":"মোট বাজার জমা (৳)";
+  metricLabels[3].textContent=currentRole==="member"?"আমার প্রোফাইল":"মোট সদস্য";
+ }
+ document.getElementById("totalMeals").textContent=fmt(s.all);
+ document.getElementById("totalDeposit").textContent=fmt(s.dep);
+ document.getElementById("mealRate").textContent=fmt(s.rate);
+ document.getElementById("memberCount").textContent=fmt(m.names.length);
+ document.getElementById("chartMonthLabel").textContent=m.label||m.id;
+ const balances=s.deposits.map((deposit,i)=>deposit-s.costs[i]);
+ drawBars("mealChart",m.names.map((name,i)=>({name,value:s.totals[i]})),"meals");
+ drawBars("balanceChart",m.names.map((name,i)=>({name,value:balances[i]})),"money");
+ const t=document.getElementById("dailyTable");
+ let out="<thead><tr><th>তারিখ</th>"+m.names.map(n=>`<th>${n}</th>`).join("")+"<th>মোট</th></tr></thead><tbody>";
+ m.days.forEach((d,di)=>{const total=d.meals.reduce((a,b)=>a+Number(b||0),0);out+=`<tr><td>${fmt(d.day)}</td>`+d.meals.map((v,mi)=>`<td><input type="number" min="0" step="0.5" value="${Number(v||0)}" data-day="${di}" data-member="${mi}" aria-label="${esc(m.names[mi])} ${d.day} তারিখ" ${currentRole==="admin"?"":"disabled"}></td>`).join("")+`<td>${fmt(total)}</td></tr>`});
+ out+="</tbody><tfoot><tr><td>মোট</td>"+s.totals.map(v=>`<td>${fmt(v)}</td>`).join("")+`<td>${fmt(s.all)}</td></tr></tfoot>`;t.innerHTML=out;
+ t.querySelectorAll("input").forEach(el=>el.addEventListener("change",e=>{if(currentRole!=="admin")return;const di=+e.target.dataset.day,mi=+e.target.dataset.member;month().days[di].meals[mi]=Math.max(0,Number(e.target.value)||0);persist();render();}));
+ const ml=document.getElementById("memberList");
+ ml.innerHTML=m.names.map((n,i)=>`<div class="member-card"><div class="member-top"><div class="avatar">${esc((n.trim()[0]||"?").toUpperCase())}</div><div class="member-ident"><strong>${esc(n)}</strong><small>মিল ${fmt(s.totals[i])} · খরচ ${money(s.costs[i])}</small></div><span class="balance-chip ${balances[i]>=0?'positive':'negative'}">${balances[i]>=0?'পাবে':'দেবে'} ${fmt(Math.abs(balances[i]))}৳</span></div><div class="member-bottom"><label>বাজার জমা <input type="number" min="0" step="1" value="${Number(m.deposits[i]||0)}" data-deposit="${i}" aria-label="${esc(n)} বাজার জমা" ${currentRole==="admin"?"":"disabled"}></label><span class="member-cost">খাওয়ার খরচ<br><b>${money(s.costs[i])}</b></span></div></div>`).join("");
+ ml.querySelectorAll("input").forEach(el=>el.addEventListener("change",e=>{if(currentRole!=="admin")return;const i=+e.target.dataset.deposit;const before=Number(month().deposits[i]||0);const after=Math.max(0,Number(e.target.value)||0);month().deposits[i]=after;if(after!==before){transactions.unshift({month:month().id||month().label,member:month().names[i],before,after,delta:after-before,at:new Date().toISOString()});}persist();render();}));
+ renderHistory();
+ document.getElementById("summary").innerHTML=`<p>মোট মিল: <b>${fmt(s.all)}</b></p><p>মোট জমা: <b>${money(s.dep)}</b></p><p>প্রতি মিলের মূল্য: <b>${money(s.rate)}</b></p><p>মোট খাওয়ার খরচ: <b>${money(s.costs.reduce((a,b)=>a+b,0))}</b></p><p>ব্যালেন্স: <b class="${s.dep-s.costs.reduce((a,b)=>a+b,0)>=0?'positive':'negative'}">${money(s.dep-s.costs.reduce((a,b)=>a+b,0))}</b></p>`;
+}
+function renderHistory(){
+ if(!month()){document.getElementById("historyCount").textContent="০টি এন্ট্রি";document.getElementById("historyTable").innerHTML="";return;}
+ const q=(document.getElementById("historySearch")?.value||"").trim().toLowerCase();
+ const currentId=month().id||month().label;
+ const rows=transactions.filter(t=>t.month===currentId && (!q||String(t.member).toLowerCase().includes(q)||new Date(t.at).toLocaleString("bn-BD").toLowerCase().includes(q)));
+ document.getElementById("historyCount").textContent=fmt(rows.length)+"টি এন্ট্রি";
+ const table=document.getElementById("historyTable");
+ if(!rows.length){table.innerHTML='<tbody><tr><td class="history-empty">এই মাসে কোনো জমার পরিবর্তনের রেকর্ড নেই</td></tr></tbody>';return;}
+ table.innerHTML='<thead><tr><th>তারিখ ও সময়</th><th>সদস্য</th><th>আগের জমা</th><th>নতুন জমা</th><th>পরিবর্তন</th></tr></thead><tbody>'+rows.map(t=>{const d=new Date(t.at);const delta=Number(t.delta||0);return `<tr><td>${d.toLocaleString("bn-BD")}</td><td>${esc(t.member)}</td><td>${money(t.before)}</td><td>${money(t.after)}</td><td class="${delta>=0?'positive':'negative'}">${delta>=0?'+':'−'}${money(Math.abs(delta))}</td></tr>`}).join('')+'</tbody>';
+}
+document.getElementById("historySearch").addEventListener("input",renderHistory);
+const sel=document.getElementById("monthSelect");
+function refreshMonthSelect(){
+ sel.innerHTML="";
+ months.forEach((m,i)=>{const o=document.createElement("option");o.value=i;o.textContent=m.label;sel.appendChild(o)});
+ sel.value=String(current);
+}
+refreshMonthSelect();
+sel.addEventListener("change",()=>{current=+sel.value;render()});
+const bnMonths=["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+const bnToLatin=x=>String(x).replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d));
+const latinToBn=x=>String(x).replace(/[0-9]/g,d=>"০১২৩৪৫৬৭৮৯"[Number(d)]);
+function nextMonthSuggestion(){
+ const label=month()?.label||month()?.id||"";
+ const monthName=bnMonths.find(n=>label.includes(n));
+ const yearMatch=label.match(/[০-৯]{4}|[0-9]{4}/);
+ let year=yearMatch?Number(bnToLatin(yearMatch[0])):new Date().getFullYear();
+ let index=monthName?bnMonths.indexOf(monthName):new Date().getMonth();
+ index=(index+1)%12;if(index===0)year++;
+ return `${bnMonths[index]} ${latinToBn(year)}`;
+}
+function daysInMonth(monthName,year){
+ const index=bnMonths.indexOf(monthName);
+ return new Date(year,index+1,0).getDate();
+}
+document.getElementById("addMonth").onclick=()=>{
+ if(currentRole!=="admin")return;
+ const entry=prompt("নতুন মাসের নাম ও বছর লিখুন (যেমন: ফেব্রুয়ারি ২০২৭)",nextMonthSuggestion());
+ if(!entry||!entry.trim())return;
+ const clean=entry.trim().replace(/\s+/g," ");
+ const name=bnMonths.find(n=>clean.startsWith(n));
+ const yearMatch=clean.match(/[০-৯]{4}|[0-9]{4}/);
+ if(!name||!yearMatch){alert("সঠিকভাবে মাসের নাম ও ৪ সংখ্যার বছর লিখুন। যেমন: ফেব্রুয়ারি ২০২৭");return;}
+ const year=Number(bnToLatin(yearMatch[0]));
+ const id=`${name} ${latinToBn(year)}`;
+ if(months.some(m=>(m.label||"").includes(id)||(m.id||"")===id)){alert("এই মাসটি আগে থেকেই আছে।");return;}
+ const names=[...month().names];
+ const count=daysInMonth(name,year);
+ const fresh={id,label:`${id} মিল হিসাব`,names,days:Array.from({length:count},(_,i)=>({day:i+1,meals:names.map(()=>0)})),deposits:names.map(()=>0),bazar:0};
+ months.unshift(fresh);current=0;refreshMonthSelect();persist("নতুন মাস যোগ হয়েছে");render();
+};
+document.getElementById("resetMonth").onclick=()=>{if(currentRole!=="admin")return;if(confirm("এই মাসের মিল ও জমার সব এন্ট্রি শূন্য করতে চান?")){month().days.forEach(d=>d.meals=d.meals.map(()=>0));month().deposits=month().deposits.map(()=>0);persist("এই মাস রিসেট হয়েছে");render();}};
+document.getElementById("saveNow").onclick=()=>{if(currentRole!=="admin")return;persist("সংরক্ষণ সম্পন্ন হয়েছে");clearTimeout(cloudPushTimer);cloudPushTimer=null;pushCloud(false);};
+document.getElementById("printBtn").onclick=()=>window.print();
+document.getElementById("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify({months,transactions},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="mil-hishab-backup.json";a.click();URL.revokeObjectURL(a.href)};
+document.getElementById("addMember").onclick=()=>{if(currentRole!=="admin")return;const n=prompt("নতুন সদস্যের নাম লিখুন");if(n&&n.trim()){const name=n.trim();if(month().names.some(x=>x.toLowerCase()===name.toLowerCase())){alert("এই মাসে সদস্যের নাম আগে থেকেই আছে।");return;}month().names.push(name);month().deposits.push(0);month().days.forEach(d=>d.meals.push(0));persist("নতুন সদস্য যোগ হয়েছে");render();}};
+render();
+updateFirstAdminVisibility();
+if(authSession?.access_token){
+ setTimeout(async()=>{
+  try{await finishLogin(authSession);}
+  catch(err){clearSession();currentRole=null;currentProfile=null;document.getElementById("loadingScreen").hidden=true;document.getElementById("authPanel").hidden=false;document.getElementById("appShell").hidden=true;setAuthStatus("আগের সেশন চালু করা যায়নি: "+err.message,"bad");}
+ },350);
+}
+</script>
+</body></html>
